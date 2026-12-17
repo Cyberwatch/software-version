@@ -43,10 +43,21 @@ Run :
 rspec spec/
 ```
 
-Pacman sort commande line
+### Pacman sort commande line
 
 ```sh
 cat spec/fixtures/pacman_version.txt | sort | sort --version-sort > spec/fixtures/pacman_version_sort.txt
+```
+
+### FreeBSD pkg fixtures
+
+Current fixtures: FreeBSD 14.5-STABLE amd64, pkg 2.9.4
+
+To build on a FreeBSD machine from the catalogue of its repositories:
+
+```sh
+pkg rquery -U '%v' | grep -v "'" | sort -u > spec/fixtures/pkg_version.txt
+sh bin/sort_with_pkg.sh spec/fixtures/pkg_version.txt > spec/fixtures/pkg_version_sort.txt
 ```
 
 ## Note on Patches & Pull Requests
