@@ -139,6 +139,17 @@ module SoftwareVersion
       expect(Version.new('1.0^') >= pkg('1.0p1')).to be true
     end
 
+    context 'with a pkg sorted file' do
+      version_lines = fixture('freebsd_pkg_version_sort.txt').split("\n").map { |line| line.split("\t") }
+      version_lines.each_with_index do |line, i|
+        previous = i.positive? ? "#{version_lines[i - 1].last} < " : ''
+        it "compares #{previous}#{line.join(' = ')}" do
+          expect_equal(*line)
+          expect_ascending(version_lines[i - 1].last, line.first) if i.positive?
+        end
+      end
+    end
+
     specify '#epoch' do
       expect(pkg('').epoch).to eq 0
       expect(pkg('1.0').epoch).to eq 0
