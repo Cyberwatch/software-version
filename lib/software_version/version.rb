@@ -9,6 +9,9 @@ module SoftwareVersion
     end
 
     def <=>(other)
+      # A subclass compares with its own rules, whatever the order of the operands.
+      return -(other <=> self) if other.class < self.class
+
       other_tokens = other.is_a?(Version) ? other.tokens : parse(other.to_s)
       tokens.zip(other_tokens) do |left, right|
         cmp = left[0] <=> right[0]
@@ -119,7 +122,7 @@ module SoftwareVersion
     private_constant :CHARACTERS_TOKEN
 
     # Cut the version string into literal tokens, without further
-    # interpretation. 1:2.3beta becomes NUMBER COLON NUMBER NUMBER WORD EOV. Returns an Array of Token.
+    # interpretation. 1:2.3beta becomes NUMBER COLON NUMBER DOT NUMBER WORD EOV. Returns an Array of Token.
     def lex(version_string)
       tokens = []
       chunk_type = nil
