@@ -18,6 +18,19 @@ gem 'software_version', git: 'https://github.com/Cyberwatch/software-version.git
 SoftwareVersion::Version.new('6:1.5.0-ubuntu1.2~release1804') < SoftwareVersion::Version.new('6:1.5.0-ubuntu1.4~release1804')  
 ```
 
+`Pkg` compares FreeBSD package versions like `pkg version -t`:
+```
+SoftwareVersion::Pkg.new('1.2p1') > SoftwareVersion::Pkg.new('1.2.5')
+```
+
+A comparison between a subclass such as `Pkg` and a `Version` follows the
+rules of the subclass, whatever the order of the operands. Sorting a collection
+that mixes several classes, or looking for its maximum, is not supported, since
+the order may then depend on the order of the input: convert the whole
+collection to a single class first.
+Likewise, keep the version object on the left of an ordering comparison with a String,
+which otherwise compares two strings.
+
 ## Requirements
 
 - Ruby >= 3.2
@@ -30,10 +43,21 @@ Run :
 rspec spec/
 ```
 
-Pacman sort commande line
+### Pacman sort commande line
 
 ```sh
 cat spec/fixtures/pacman_version.txt | sort | sort --version-sort > spec/fixtures/pacman_version_sort.txt
+```
+
+### FreeBSD pkg fixtures
+
+Current fixtures: FreeBSD 14.5-STABLE amd64, pkg 2.9.4
+
+To build on a FreeBSD machine from the catalogue of its repositories:
+
+```sh
+pkg rquery -U '%v' | grep -v "'" | sort -u > spec/fixtures/pkg_version.txt
+sh bin/sort_with_pkg.sh spec/fixtures/pkg_version.txt > spec/fixtures/pkg_version_sort.txt
 ```
 
 ## Note on Patches & Pull Requests
