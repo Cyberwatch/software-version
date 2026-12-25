@@ -45,7 +45,7 @@ which otherwise compares two strings.
 
 ## Requirements
 
-- Ruby >= 3.2
+- Ruby >= 4.0
 
 ## Test
 
