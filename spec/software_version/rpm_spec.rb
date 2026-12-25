@@ -136,10 +136,10 @@ module SoftwareVersion
         expect(rpm('7.19.7-37.el6_5.3') > rpm('7.19.7-37.el6_5')).to be true
       end
 
-      # rpm_vercmp_sort.txt is rpm_version.txt sorted by the real rpmvercmp
-      # (rpm.vercmp from rpm 4.19 in a Fedora container). Versions rpm finds
-      # equal share a tab-separated line, so this asserts that Rpm reproduces
-      # rpm's own ordering and equalities over the whole corpus.
+      # rpm_vercmp_sort.txt is rpm_version.txt sorted by rpm itself, with
+      # bin/sort_with_rpm.py. Versions rpm finds equal share a tab-separated
+      # line, so this asserts that Rpm reproduces rpm's own ordering and
+      # equalities over the whole corpus.
       context 'rpmvercmp sort file test' do
         @version_lines = fixture('rpm_vercmp_sort.txt').split("\n").map { |line| line.split("\t") }
         @version_lines.each_cons(2) do |lower, higher|
