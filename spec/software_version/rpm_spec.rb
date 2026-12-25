@@ -87,10 +87,21 @@ module SoftwareVersion
         expect(rpm('1.0-1^') > rpm('1.0-1.el8')).to be true # trailing ^ of a release
       end
 
+      it 'does not take a ^ followed by a release for a trailing one' do
+        expect(rpm('1.0^-1') > rpm('1.0-1')).to be true
+        expect(rpm('1.0^-1') < rpm('1.0.1-1')).to be true
+        expect(rpm('1.0^-1') < rpm('1.0^')).to be true
+      end
+
       it 'treats every character but ASCII letters, digits, ~ and ^ as a separator' do
         expect(rpm('1.0%a') == rpm('1.0a')).to be true
         expect(rpm('1.0-1/2') == rpm('1.0-1.2')).to be true
         expect(rpm('1.0é') == rpm('1.0')).to be true
+      end
+
+      it 'treats a byte invalid in UTF-8 as a separator' do
+        expect(rpm("1.0\xE9-1") == rpm('1.0-1')).to be true
+        expect(rpm("1.0-1\xE92") == rpm('1.0-1.2')).to be true
       end
 
       it 'counts each ~ and ^ on its own' do

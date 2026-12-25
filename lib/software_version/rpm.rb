@@ -38,8 +38,10 @@ module SoftwareVersion
       @tokens ||= version_tokens + release_tokens
     end
 
+    # A '^' followed by a release does not end the string, so it keeps its rpm
+    # meaning: 1.0^-1 < 1.0.1-1.
     def version_tokens
-      @version_tokens ||= parse(evr[1])
+      @version_tokens ||= release ? lex(evr[1]) : parse(evr[1])
     end
 
     def release_tokens
@@ -54,10 +56,11 @@ module SoftwareVersion
 
     # Split the raw string into [epoch, version, release] like rpm does: the
     # epoch is the leading digits before a ':' and defaults to 0, the release
-    # is everything after the last '-' and is nil without a dash.
+    # is everything after the last '-' and is nil without a dash. The string is
+    # read as bytes, since a regex raises on bytes that are invalid in UTF-8.
     def evr
       @evr ||= begin
-        rest = @v.to_s
+        rest = @v.to_s.b
         epoch = 0
         if (match = rest.match(/\A(\d+):(.*)\z/m))
           epoch = match[1].to_i
